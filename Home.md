@@ -2,84 +2,89 @@
 
 Validation of an xlz files is a very important daily routine in the loc engineer’s work. An xlz file's structure from the conversion (xlz file's life beginning) to the back conversion (xlz file's life end) is under the risk of spoiling. The file structure isn’t particularly complex, as it is obligatory for the xlz file to contain at least two files:
 
-* content.xlf, storing all segments which will be translated in the process;
-* skeleton.skl, storing all the information necessary to recreate file’s original structure after the translation.
+* _content.xlf_ storing all segments which will be translated in the process;
+* _skeleton.skl_ storing all the information necessary to recreate file’s original structure after the translation.
 
-Sometimes there is also source file stored within it. But basically the xlz file are content.xlf and skeleton.skl files zipped into one folder and renamed into .xlz extension. 
-What is the localization path for such file?
-1.	[Optional] Preprocess - to fix all the issues (or prepare the file according to the client’s idea) before conversion. 
-2.	[Mandatory] Conversion - to standardize all the files into one format, easy to manage for translators. 
-3.	[Optional] Xlz Adjustment - o fix all the issues (or prepare the file according to the client’s idea) after conversion. 
-4.	[Mandatory] Translation Process - processing the file by human or machine to provide for each source segment, a corresponding target translation. Translation is a function, which means that translation can be well described using mathematical means. Of course within the process of translation there could be complex operations involved - such as client’s review, editing, machine translation steps. 
-5.	[Mandatory] Updating TM - updating the Translation Memory with the most recent version of translation for the future translations to be cheaper and faster. 
-6.	[Mandatory] Propagate - copying the translation from the segment marked as a “master segment” and paste it into each untranslated segments, that were locked as a repetitions of the “master segment”. Just to fill whole file with the provided translation. 
-7.	[Mandatory] Back Conversion - changing the format of the translated file into the format of the file that came from the client. 
-8.	[Optional] Postprocess - ensure that not only the file format is consistent with the source but also its content. That is: 
-1.	if the file is valid according to the standard of its extension;
-2.	if all the parts that meant to be translated were indeed translated in the process;
-3.	if the structure of the file is the same as source’s.
-The whole process of life of an xlz file is full of potential risk of changing its structure, although simple. The whole translation process involves a lot of operation within the TMS, communication with other systems and possibility of human errors. Thus the issue of changing XLZ’s structure, which should not be present often, is regular for some client’s or some workflows. 
-What are the causes?
-•	Machine Translation
-•	Human Error
-•	Communication with external system
-•	Workflow’s logic issue 
-What are the results? 
-Mostly xlz file is invalid due to the fact that content.xlf file is invalid. And this possibility we will cover here, as no known for me tool, nor step involves a change of the skeleton.skl.
-Why? Because in the content.xlf translation is actually stored and the structure of the translatable segments is there. Thus, on each translation step only content.xlf file is modified, not skeleton.skl.
-So what are the most common issues with xliff validity? 
-Firstly, let’s check how the xliff file looks really. You can check how this is described according to the official Xliff 1.0 documentation here. The example of the file from the actual production task looks as follows:
-<?xml version="1.0" encoding="utf-8" standalone="no" ?>
-<!DOCTYPE xliff PUBLIC "-//XLIFF//DTD XLIFF//EN" "http://www.oasis-open.org/committees/xliff/documents/xliff.dtd">
-<xliff version="1.1" xmlns:logoport="urn:logoport:xliffeditor:xliff-extras:1.0">
-	<file datatype="x-text" date="2020-05-19" logoport:revision-tracking="off" original="C:\Users\kacper.slodzinski\Desktop\Eng\Tasks\SmartEquip\2020_05_19\analysis\FE_en_US.json" source-language="en-us" target-language="ja-jp">
-		<header>
-			<skl>
-				<external-file href="skeleton.skl"/>
-			</skl>
-			<tool tool-id="http://www.lionbridge.com/logoport/2005" tool-name="Logoport Generic sgml2xliff" tool-version="0.4">
-				<logoport:sourceinfo>
-					<logoport:source-encoding>utf-8</logoport:source-encoding>
-				</logoport:sourceinfo>
-			</tool>
-		</header>
-		<body>
-			<logoport:splitinfo file="C:\Users\kacper.slodzinski\Desktop\Eng\Tasks\SmartEquip\2020_05_20\FE_en_US.json.xlz" file_number="1" id="2304326140" method="segments" total_files="2"/>
-			<trans-unit id="1" translate="no">
-				<source>#</source>
-			</trans-unit>
-			<trans-unit id="2" translate="yes">
-				<source>Cart</source>
-				<target logoport:matchpercent="0" state="translated">カート</target>
-			</trans-unit>
-			<trans-unit id="3" translate="yes">
-				<source>Ordering</source>
-				<target logoport:matchpercent="0" state="translated">注文</target>
-			</trans-unit>
-			<trans-unit id="4" translate="yes">
-				<source>Account Login</source>
-				<target logoport:matchpercent="51" state="translated" state-qualifier="fuzzy-match">アカウント ログイン</target>
-			</trans-unit>
-			<trans-unit id="5" translate="yes">
-				<source>Username</source>
-				<target logoport:matchpercent="95" state="translated" state-qualifier="fuzzy-match">ユーザー名</target>
-			</trans-unit>
-			<trans-unit id="6" translate="yes">
-				<source>Password</source>
-				<target logoport:matchpercent="95" state="translated" state-qualifier="fuzzy-match">パスワード</target>
-			</trans-unit>
-			<trans-unit id="7" translate="yes">
-				<source>Language</source>
-				<target logoport:matchpercent="95" state="translated" state-qualifier="fuzzy-match">言語</target>
-			</trans-unit>
-			<trans-unit id="8" translate="yes">
-				<source>Company</source>
-				<target logoport:matchpercent="95" state="translated" state-qualifier="fuzzy-match">会社</target>
-			</trans-unit>
-			<trans-unit id="9" translate="yes">
-				<source>Fleet ERP Settings may override your language selection</source>
-				<target logoport:matchpercent="0" state="translated">フリートERPの設定は、言語の選択を上書きすることができます</target>
-			</trans-unit>
+In case of each of mentioned file, its structure is built upon the **XML** structure, thus validation of the file comes to the validation of the components. Which, moreover allows to validate them basing on the same structure. 
+
+Coming back to an xlz's structure - sometimes there is also source file stored within it. But basically the xlz file is a content.xlf and a skeleton.skl files zipped into one folder and renamed into .xlz extension.
+ 
+## How an xlz File is Processed Throughout the Localization Process?
+
+1. Preprocess - to fix all the issues (or prepare the file according to the client’s idea) before conversion. **[Optional]**
+
+1. Conversion - to standardize all the files into one format, easy to manage for translators. **[Mandatory]** 
+
+1. Xlz Adjustment - o fix all the issues (or prepare the file according to the client’s idea) after conversion. **[Optional]** 
+
+1. Translation Process - processing the file by human or machine to provide for each source segment, a corresponding target translation. 
+Translation is a function, which means that translation can be well described using mathematical means. Of course within the process of translation there could be complex operations involved - such as client’s review, editing, machine translation steps. **[Mandatory]**
+
+1. Updating TM - updating the Translation Memory with the most recent version of translation for the future translations to be cheaper and faster. **[Mandatory]** 
+
+1. Propagate - copying the translation from the segment marked as a “master segment” and paste it into each untranslated segments, that were locked as a repetitions of the “master segment”. Just to fill whole file with the provided translation. **[Mandatory]** 
+
+1. Back Conversion - changing the format of the translated file into the format of the file that came from the client. **[Mandatory]**
+
+1. Postprocess - ensure that not only the file format is consistent with the source but also its content. **[Optional]**  
+That is: 
+
+* if the file is valid according to the standard of its extension;
+
+* if all the parts that meant to be translated were indeed translated in the process;
+
+* if the structure of the file is the same as source’s.
+
+
+The whole process of localization is full of potential risk of changing xlz structure in a unintended way. The process involves a lot of operations within the Translation Managment System (in short: **TMS**), communication with integrated systems and human operations on the file. Thus the issue of changing xlz’s structure, which should be a rare phenomenon, is unfortunately regularly present for some workflows.
+
+## What are the Most Common Causes of xlz Errors? 
+ 
+* Machine Translation;
+* Human Error;
+* Communication with external system;
+* Workflow’s logic issue;
+
+
+## How the xlz Errors Manifest? 
+
+Mostly, invalidity of an xlz file is caused by the invalidity of a _content.xlf_. And this possibility we will cover here, as no known tool, nor activity within the localization process involves a change of the _skeleton.skl_. Why is that a case? Because in the _content.xlf_ translation is actually stored, and the structure of the translatable segments is there. Thus, on each translation step only _content.xlf_ file should be modified.
+
+Thus the question about xlz errors comes really to the question about the most common errors within the xliff files. Firstly, let’s check how the xliff file looks really. You can check how this matter is covered in the official Xliff 1.0 documentation [here](http://www.oasis-open.org/committees/xliff/documents/xliff-20020206.htm). The example of the file from the actual production task looks as follows:
+
+`   <xliff version='1.1' xmlns='urn:oasis:names:tc:xliff:document:1.1' xmlns:sup='http://www.ChaucerState.ac.pg/Frm/XLFSup-v1'>
+  <file original='passus-1.doc' source-language='enm' datatype='plaintext'>
+  <group>
+   <sup:SourceInfo>
+    <sup:Book>Piers Plowman, Passus 1</sup:Book>
+    <sup:Author>William Langland</sup:Author>
+   </sup:SourceInfo>
+   <sup:WorkInfo Task='transcription' Context='Middle-English:1360'/>
+   <trans-unit id='1'>
+    <source xml:lang='enm'>What this mountaigne bymeneth</source>
+    <target xml:lang='en'>What this mountain means</target>
+    <sup:Reference Type='strophe'>1-a</sup:Reference>
+   </trans-unit>
+   <trans-unit id='2'>
+    <source xml:lang='enm'>and the merke dale</source>
+    <target xml:lang='en'>and the dark dale</target>
+    <sup:Reference Type='strophe'>1-b</sup:Reference>
+   </trans-unit>
+   <trans-unit id='3'>
+    <source xml:lang='enm'>And the feld ful of folk</source>
+    <target xml:lang='en'>And the field full of folk</target>
+    <sup:Reference Type='strophe'>2-a</sup:Reference>
+   </trans-unit>
+   <trans-unit id='4'>
+    <source xml:lang='enm'>I shal yow faire shewe.</source>
+    <target xml:lang='en'>I fairly will show.</target>
+    <sup:Reference Type='strophe'>2-b</sup:Reference>
+   </trans-unit>
+  </group>
+ </file>
+</xliff>`
+
+
 From the theoretical side of this issue, we know that, the xliff file has to be consistent with the xliff specification in a respect to the specific version of the standard. This is of course possible to check, but too complex and too far from the reality and the usage. As the file which is provided after conversion step, is 98% valid and if not, this is not our case to investigate as this is strictly TW Tools release issue and we are simply not responsible for testing our tools in a meticulous manner. 
 In the practical aspect of the xliff validity, we know that 99% of all xlz errors that we find are based on bugs in the trans-unit nodes. As trans-unit nodes stores the translation into which translator’s have the access to and which is updating during the translation process. 
 Then. There are two types of trans-unit errors basing on the value of the translate attribute. We will cover them all below. 
